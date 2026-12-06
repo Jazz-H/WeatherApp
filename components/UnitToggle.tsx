@@ -1,4 +1,4 @@
-import type { Units } from "../types/weather";
+import type { Units } from "../models/weather";
 
 interface UnitToggleProps {
   units: Units;

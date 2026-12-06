@@ -1,4 +1,4 @@
-import type { Units } from "../types/weather";
+import type { Units } from "./weather";
 
 // Countries that conventionally use Fahrenheit for everyday temperature.
 // Everywhere else defaults to metric (Celsius / km·h).

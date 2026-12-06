@@ -1,7 +1,7 @@
-import type { Forecast } from "../types/weather";
-import { unitLabels } from "../types/weather";
-import { getWeatherInfo } from "../lib/weatherCodes";
-import { formatHour, round, upcomingHours } from "../lib/format";
+import type { Forecast } from "../models/weather";
+import { unitLabels } from "../models/weather";
+import { getWeatherInfo } from "../models/weatherCodes";
+import { formatHour, round, upcomingHours } from "../utils/format";
 
 interface HourlyStripProps {
   forecast: Forecast;

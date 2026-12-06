@@ -4,14 +4,14 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import {
   RecommendationSchema,
   type Recommendation,
-} from "../../lib/recommendationSchema";
+} from "../../models/recommendationSchema";
 import {
   buildPromptPayload,
   recommendationCacheKey,
-} from "../../lib/forecastToPrompt";
-import { fetchForecast } from "../../lib/openMeteo";
-import { reverseGeocode } from "../../lib/reverseGeocode";
-import type { GeoLocation, Units } from "../../types/weather";
+} from "../../models/forecastToPrompt";
+import { fetchForecast } from "../../services/openMeteo";
+import { reverseGeocode } from "../../services/reverseGeocode";
+import type { GeoLocation, Units } from "../../models/weather";
 
 // This route runs server-side ONLY and is the single place the Claude API key
 // is used. It must never be exposed to the browser.

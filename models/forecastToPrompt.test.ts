@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildPromptPayload, recommendationCacheKey } from "./forecastToPrompt";
-import type { Forecast } from "../types/weather";
+import type { Forecast } from "./weather";
 
 function makeForecast(): Forecast {
   const hourly = Array.from({ length: 24 }, (_, i) => ({

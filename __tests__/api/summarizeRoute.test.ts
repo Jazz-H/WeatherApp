@@ -3,19 +3,19 @@
  * client-supplied `payload`. Its two upstream calls cannot run in CI, so they
  * are mocked and the branching is asserted directly.
  *
- * Lives in lib/ rather than beside the route: Next treats every .ts under
- * pages/ as a route, so pages/api/summarize.test.ts was built and deployed as
- * a live /api/summarize.test endpoint.
+ * Lives in __tests__/api/ rather than beside the route: Next treats every .ts
+ * under pages/ as a route, so pages/api/summarize.test.ts was built and
+ * deployed as a live /api/summarize.test endpoint.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Forecast, GeoLocation } from "../types/weather";
+import type { Forecast, GeoLocation } from "../../models/weather";
 
-vi.mock("./openMeteo", () => ({ fetchForecast: vi.fn() }));
-vi.mock("./reverseGeocode", () => ({ reverseGeocode: vi.fn() }));
+vi.mock("../../services/openMeteo", () => ({ fetchForecast: vi.fn() }));
+vi.mock("../../services/reverseGeocode", () => ({ reverseGeocode: vi.fn() }));
 
-import { fetchForecast } from "./openMeteo";
-import { reverseGeocode } from "./reverseGeocode";
-import { buildPayloadFor } from "../pages/api/summarize";
+import { fetchForecast } from "../../services/openMeteo";
+import { reverseGeocode } from "../../services/reverseGeocode";
+import { buildPayloadFor } from "../../pages/api/summarize";
 
 const CHARLOTTE: GeoLocation = {
   name: "Charlotte",

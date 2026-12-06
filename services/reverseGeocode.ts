@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { GeoLocation } from "../types/weather";
+import type { GeoLocation } from "../models/weather";
 
 // Open-Meteo's geocoding API is forward-only (name -> coords), so for browser
 // geolocation we reverse-geocode the coordinates with BigDataCloud's free,

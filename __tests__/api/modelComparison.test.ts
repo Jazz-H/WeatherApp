@@ -14,9 +14,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { describe, expect, it } from "vitest";
-import type { PromptPayload } from "./forecastToPrompt";
-import { RecommendationSchema } from "./recommendationSchema";
-import { SYSTEM_PROMPT } from "../pages/api/summarize";
+import type { PromptPayload } from "../../models/forecastToPrompt";
+import { RecommendationSchema } from "../../models/recommendationSchema";
+import { SYSTEM_PROMPT } from "../../pages/api/summarize";
 
 // Published rates, $ per million tokens. Haiku 5.5's input rate applies up to
 // 100K-token prompts; these are a few hundred tokens.

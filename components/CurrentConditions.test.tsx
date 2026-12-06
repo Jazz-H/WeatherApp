@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import CurrentConditions from "./CurrentConditions";
-import type { Forecast } from "../types/weather";
+import type { Forecast } from "../models/weather";
 
 const forecast: Forecast = {
   location: {

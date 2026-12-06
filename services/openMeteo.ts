@@ -6,7 +6,7 @@ import type {
   GeoLocation,
   HourlyPoint,
   Units,
-} from "../types/weather";
+} from "../models/weather";
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";

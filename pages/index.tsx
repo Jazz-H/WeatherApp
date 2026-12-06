@@ -10,16 +10,16 @@ import RecommendationHero from "../components/RecommendationHero";
 import Logo from "../components/Logo";
 import Footer from "../components/Footer";
 import LoadingSkeleton from "../components/LoadingSkeleton";
-import { skyThemeFor } from "../lib/skyTheme";
+import { skyThemeFor } from "../models/skyTheme";
 import {
   fetchForecast,
   geocodeCity,
   locationFromCoords,
-} from "../lib/openMeteo";
-import { reverseGeocode } from "../lib/reverseGeocode";
-import { unitsForCountry, unitsFromLocale } from "../lib/units";
-import type { Forecast, GeoLocation, Units } from "../types/weather";
-import type { Recommendation } from "../lib/recommendationSchema";
+} from "../services/openMeteo";
+import { reverseGeocode } from "../services/reverseGeocode";
+import { unitsForCountry, unitsFromLocale } from "../models/units";
+import type { Forecast, GeoLocation, Units } from "../models/weather";
+import type { Recommendation } from "../models/recommendationSchema";
 
 const UNITS_KEY = "clearcast:units";
 const UNITS_MANUAL_KEY = "clearcast:units-manual";
