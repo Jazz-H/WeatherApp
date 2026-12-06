@@ -1,7 +1,7 @@
 import type { Forecast } from "../models/weather";
 import { unitLabels } from "../models/weather";
 import { getWeatherInfo } from "../models/weatherCodes";
-import { startOfLocalHour, upcomingHours } from "../models/localTime";
+import { startOfLocalHour, upcomingHours, wallTime } from "../models/localTime";
 import { formatHour, round } from "../utils/format";
 
 interface HourlyStripProps {
@@ -12,9 +12,13 @@ const HourlyStrip = ({ forecast }: HourlyStripProps) => {
   const labels = unitLabels(forecast.units);
   // Start from the top of the location's current hour so the first card is
   // "now" there, wherever the browser is.
-  const offset = forecast.utcOffsetSeconds;
-  const startOfHour = startOfLocalHour(new Date(), offset);
-  const hours = upcomingHours(forecast.hourly, 12, startOfHour, offset);
+  const startOfHour = startOfLocalHour(new Date(), forecast);
+  const hours = upcomingHours(
+    forecast.hourly,
+    12,
+    startOfHour,
+    forecast.utcOffsetSeconds,
+  );
 
   return (
     <section className="text-white" aria-label="Hourly forecast">
@@ -39,7 +43,7 @@ const HourlyStrip = ({ forecast }: HourlyStripProps) => {
                   isNow ? "text-white font-semibold" : "text-white/70"
                 }`}
               >
-                {isNow ? "Now" : formatHour(h.time)}
+                {isNow ? "Now" : formatHour(wallTime(h.time, forecast))}
               </p>
               <Icon size={34} aria-label={label} className="mx-auto my-1" />
               <p className="font-semibold">

@@ -46,9 +46,14 @@ export interface Forecast {
   location: GeoLocation;
   units: Units;
   // The location's offset from UTC, from Open-Meteo's `utc_offset_seconds`.
-  // Every time below is the location's wall-clock time with no offset; this
-  // is what turns one into a real instant (models/localTime.ts).
+  // Fixed for the whole response, even across a daylight-saving changeover:
+  // every time below is UTC plus this offset, with no offset written. This is
+  // what turns one into a real instant (models/localTime.ts).
   utcOffsetSeconds: number;
+  // The location's IANA time zone ("America/New_York"), from Open-Meteo's
+  // `timezone`. Gives each time its own offset, so times after a changeover
+  // read on the location's real clock. Missing: the fixed offset is used.
+  timeZone?: string;
   current: CurrentConditions;
   hourly: HourlyPoint[];
   daily: DailyPoint[];

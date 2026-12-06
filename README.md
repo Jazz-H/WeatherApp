@@ -19,7 +19,7 @@ background shifts with the current conditions and time of day.
   name) with a manual city search fallback.
 - **Locale‑aware units** — defaults to °F/mph in the US and °C/km·h elsewhere, with a
   manual toggle that's remembered.
-- **Cheap & fast** — the AI response is cached per `lat,lon,hour`, and a daily call cap
+- **Cheap & fast** — the AI response is cached per `lat,lon,units` and the location's own hour, and a daily call cap
   bounds cost. The Claude key never leaves the server.
 - **Installable, offline-first PWA** — installable to the home screen; the service worker
   precaches the app shell and serves the last forecast when there's no signal.
@@ -43,7 +43,7 @@ Browser (Next.js)
   ├─ navigator.geolocation ──► reverse geocode (BigDataCloud) ──► city + country
   ├─ GET api.open-meteo.com/forecast ─────────────────────────► forecast JSON
   └─ POST /api/summarize { trimmedForecast, lat, lon } ───────► Next.js API route
-                                                                 ├─ cache (lat,lon,hour)
+                                                                 ├─ cache (lat,lon,units,local hour)
                                                                  ├─ daily call cap
                                                                  └─ Claude (claude-haiku-4-5)
                                                                     + Zod structured output
@@ -111,10 +111,14 @@ forecast→prompt trimming, the recommendation schema parsing, the Open‑Meteo 
 mapping, the unit‑system / locale logic, the sky‑category mapping, and the recommendation
 UI. Run `yarn test`.
 
-Open-Meteo's times are the location's own clock with no offset, so anything that compares them with now goes through
-`models/localTime.ts` with the forecast's UTC offset. The suite must pass whatever the machine's time zone; CI also runs
-it under `TZ=America/New_York` and `TZ=Pacific/Honolulu`, and you can too:
-`TZ=Pacific/Honolulu yarn test`.
+Open-Meteo's times have no offset written: each is UTC plus one offset fixed for the whole response
+(`utc_offset_seconds`, even across a daylight-saving changeover). So anything that compares them with now goes through
+`models/localTime.ts`, which reads them as instants with that offset, and anything shown or sent to the model is re-read
+on the location's real clock with its IANA zone (`timezone`) and `Intl` (`wallTime`), falling back to the fixed offset
+when the zone is missing or unknown. The recommendation cache is keyed by the location's own hour (the instant it
+began), which the route learns from each place's forecast, so Kolkata (+5:30) or Kathmandu (+5:45) gets a fresh plan
+when its hour turns. The suite must pass whatever the machine's time zone; CI also runs it under
+`TZ=America/New_York` and `TZ=Pacific/Honolulu`, and you can too: `TZ=Pacific/Honolulu yarn test`.
 
 ## Deployment (Netlify)
 

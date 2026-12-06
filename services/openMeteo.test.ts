@@ -93,6 +93,27 @@ describe("parseForecastResponse", () => {
     expect(f.utcOffsetSeconds).toBe(-14400);
   });
 
+  it("keeps the location's IANA time zone, so each time can get its own offset", () => {
+    const f = parseForecastResponse(
+      { ...rawForecast, timezone: "America/New_York" },
+      location,
+      "imperial",
+    );
+    expect(f.timeZone).toBe("America/New_York");
+  });
+
+  it("leaves the time zone out when the response has none", () => {
+    const f = parseForecastResponse(rawForecast, location, "imperial");
+    expect(f.timeZone).toBeUndefined();
+    expect(
+      parseForecastResponse(
+        { ...rawForecast, timezone: "" },
+        location,
+        "imperial",
+      ).timeZone,
+    ).toBeUndefined();
+  });
+
   it("treats is_day = 0 as night", () => {
     const night = {
       ...rawForecast,

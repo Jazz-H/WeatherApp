@@ -6,12 +6,7 @@ Standardization Pass from the README and the code; only terms the code already u
 ## Areas
 
 **Forecast**:
-The weather for one **Location** in one **Local time**:
-A time on the **Location**'s own clock, as Open-Meteo gives every forecast time ("2026-06-22T14:00", no offset). Shown
-as it is; compared with now only through `models/localTime.ts`, using the **Forecast**'s UTC offset.
-_Avoid_: forecast time, timestamp
-
-**Unit system**: current conditions, hourly points and a 7-day outlook, read
+The weather for one **Location** in one **Unit system**: current conditions, hourly points and a 7-day outlook, read
 from Open-Meteo.
 _Avoid_: weather data, weather
 
@@ -25,6 +20,18 @@ _Avoid_: summary, AI hero, advice
 **Location**:
 A named place with coordinates (`GeoLocation`), found by city search or by reverse-geocoding the browser's position.
 _Avoid_: city, place
+
+**Local time**:
+A time on the **Location**'s own clock, as Open-Meteo gives every forecast time ("2026-06-22T14:00", no offset).
+Open-Meteo writes them all with one UTC offset fixed for the response, so after a daylight-saving changeover
+`wallTime` re-reads them with the **Location**'s IANA time zone before they are shown or sent to the model. Compared
+with now only through `models/localTime.ts`.
+_Avoid_: forecast time, timestamp
+
+**Local hour**:
+The **Location**'s current hour, named by the instant it began (`localHourKey`). It keys the **Recommendation** cache,
+so a new hour there always gets a fresh plan, even where hours start at :30 or :45 past the UTC hour.
+_Avoid_: UTC hour, cache hour
 
 **Unit system**:
 Imperial (°F, mph, in) or metric (°C, km/h, mm). It follows the **Location**'s country until the user picks one with

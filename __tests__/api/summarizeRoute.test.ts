@@ -83,7 +83,7 @@ describe("buildPayloadFor", () => {
     vi.mocked(reverseGeocode).mockResolvedValue(CHARLOTTE);
     vi.mocked(fetchForecast).mockResolvedValue(forecastFor(CHARLOTTE));
 
-    const payload = await buildPayloadFor(35.227, -80.843, "imperial");
+    const { payload } = await buildPayloadFor(35.227, -80.843, "imperial");
 
     expect(payload.location).toBe("Charlotte, North Carolina, US");
   });
@@ -100,7 +100,7 @@ describe("buildPayloadFor", () => {
     };
     vi.mocked(fetchForecast).mockResolvedValue(forecastFor(anonymous));
 
-    const payload = await buildPayloadFor(35.227, -80.843, "imperial");
+    const { payload } = await buildPayloadFor(35.227, -80.843, "imperial");
 
     expect(payload.location).toBe("");
     expect(payload.current.temperature).toBe(88);
@@ -131,7 +131,7 @@ describe("buildPayloadFor", () => {
       vi.mocked(reverseGeocode).mockResolvedValue(CHARLOTTE);
       vi.mocked(fetchForecast).mockResolvedValue(forecast);
 
-      const payload = await buildPayloadFor(35.227, -80.843, "imperial");
+      const { payload } = await buildPayloadFor(35.227, -80.843, "imperial");
 
       expect(payload.next12Hours.map((h) => h.time)).toEqual([
         "2026-06-22T12:00",
@@ -141,6 +141,21 @@ describe("buildPayloadFor", () => {
         "2026-06-22T16:00",
         "2026-06-22T17:00",
       ]);
+    });
+  });
+
+  it("returns the forecast's clock, which the cache key needs", async () => {
+    vi.mocked(reverseGeocode).mockResolvedValue(CHARLOTTE);
+    vi.mocked(fetchForecast).mockResolvedValue({
+      ...forecastFor(CHARLOTTE),
+      timeZone: "America/New_York",
+    });
+
+    const { clock } = await buildPayloadFor(35.227, -80.843, "imperial");
+
+    expect(clock).toEqual({
+      utcOffsetSeconds: -4 * 3600,
+      timeZone: "America/New_York",
     });
   });
 
