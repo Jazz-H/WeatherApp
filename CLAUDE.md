@@ -15,8 +15,9 @@ input; AI spend without the cache and the daily cap.
 BigDataCloud, both keyless; `ANTHROPIC_API_KEY` server-only; an in-memory, per-instance cache; Yarn 1.
 
 Layout: By-Type (two Areas, Forecast and Recommendation; see `GLOSSARY.md`). Next.js keeps `pages/` (and `pages/api/`);
-code goes in `components/`, `models/`, `services/` and `utils/` beside it. Tests sit next to their code, except the API
-route's, which live in `__tests__/api/` because Next serves every file under `pages/` as a route.
+code goes in `components/`, `models/`, `services/` and `utils/` beside it (`styles/` holds the Tailwind entry,
+`scripts/` the icon generator). Tests sit next to their code, except the API route's, which live in `__tests__/api/`
+because Next serves every file under `pages/` as a route.
 
 Setup, scripts and architecture: `README.md`.
 
