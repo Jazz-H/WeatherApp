@@ -11,7 +11,7 @@ export const RecommendationSchema = z.object({
       name: z.string(), // "Run", "Bike", "Walk the dog"
       verdict: z.enum(["great", "ok", "skip"]),
       reason: z.string(), // short, specific
-    })
+    }),
   ),
   bestWindow: z.string().nullable(), // SHORT phrase like "6-8pm"/"after 9pm", or null
 });

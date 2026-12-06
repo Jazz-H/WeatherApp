@@ -1,7 +1,7 @@
-import type { Forecast, Units } from "../types/weather";
-import { unitLabels } from "../types/weather";
+import type { Forecast, Units } from "./weather";
+import { unitLabels } from "./weather";
 import { getWeatherInfo } from "./weatherCodes";
-import { upcomingHours } from "./format";
+import { upcomingHours } from "../utils/format";
 
 // The trimmed payload we actually send to the model. Per the brief, we send
 // only the next ~12 hours of hourly data plus today's daily summary so we
@@ -38,7 +38,7 @@ export interface PromptPayload {
 
 export function buildPromptPayload(
   forecast: Forecast,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): PromptPayload {
   const labels = unitLabels(forecast.units);
   const place = [
@@ -92,7 +92,7 @@ export function recommendationCacheKey(
   latitude: number,
   longitude: number,
   units: Units,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): string {
   const lat = latitude.toFixed(2);
   const lon = longitude.toFixed(2);

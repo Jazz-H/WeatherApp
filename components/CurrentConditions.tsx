@@ -1,7 +1,7 @@
-import type { Forecast } from "../types/weather";
-import { unitLabels } from "../types/weather";
-import { getWeatherInfo } from "../lib/weatherCodes";
-import { round } from "../lib/format";
+import type { Forecast } from "../models/weather";
+import { unitLabels } from "../models/weather";
+import { getWeatherInfo } from "../models/weatherCodes";
+import { round } from "../utils/format";
 
 interface CurrentConditionsProps {
   forecast: Forecast;
@@ -13,7 +13,7 @@ const CurrentConditions = ({ forecast }: CurrentConditionsProps) => {
   const labels = unitLabels(units);
   const { label, icon: Icon } = getWeatherInfo(
     current.weatherCode,
-    current.isDay
+    current.isDay,
   );
 
   const place = [location.name, location.admin1, location.country]

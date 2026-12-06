@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildPromptPayload, recommendationCacheKey } from "./forecastToPrompt";
-import type { Forecast } from "../types/weather";
+import type { Forecast } from "./weather";
 
 function makeForecast(): Forecast {
   const hourly = Array.from({ length: 24 }, (_, i) => ({
@@ -72,7 +72,7 @@ describe("recommendationCacheKey", () => {
   it("keys by rounded coordinates, units and the current hour", () => {
     const now = new Date("2026-06-22T12:34:56Z");
     expect(recommendationCacheKey(35.227, -80.843, "imperial", now)).toBe(
-      "35.23,-80.84,imperial,2026-06-22T12"
+      "35.23,-80.84,imperial,2026-06-22T12",
     );
   });
 
@@ -88,21 +88,21 @@ describe("recommendationCacheKey", () => {
     // recommendation, so they must not share a cache entry.
     const now = new Date("2026-06-22T12:05:00Z");
     expect(recommendationCacheKey(35.23, -80.84, "imperial", now)).not.toBe(
-      recommendationCacheKey(35.23, -80.84, "metric", now)
+      recommendationCacheKey(35.23, -80.84, "metric", now),
     );
   });
 
   it("is stable for the same inputs, so caching still works", () => {
     const now = new Date("2026-06-22T12:05:00Z");
     expect(recommendationCacheKey(35.23, -80.84, "metric", now)).toBe(
-      recommendationCacheKey(35.23, -80.84, "metric", now)
+      recommendationCacheKey(35.23, -80.84, "metric", now),
     );
   });
 
   it("separates nearby places once they round apart", () => {
     const now = new Date("2026-06-22T12:05:00Z");
     expect(recommendationCacheKey(35.23, -80.84, "imperial", now)).not.toBe(
-      recommendationCacheKey(35.31, -80.84, "imperial", now)
+      recommendationCacheKey(35.31, -80.84, "imperial", now),
     );
   });
 });

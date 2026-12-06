@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseForecastResponse, parseGeocodingResponse } from "./openMeteo";
-import type { GeoLocation } from "../types/weather";
+import type { GeoLocation } from "../models/weather";
 
 describe("parseGeocodingResponse", () => {
   it("maps results to GeoLocation with full country name and separate countryCode", () => {
@@ -93,7 +93,7 @@ describe("parseForecastResponse", () => {
       current: { ...rawForecast.current, is_day: 0 },
     };
     expect(parseForecastResponse(night, location, "metric").current.isDay).toBe(
-      false
+      false,
     );
   });
 
@@ -102,8 +102,8 @@ describe("parseForecastResponse", () => {
       parseForecastResponse(
         { current: rawForecast.current },
         location,
-        "metric"
-      )
+        "metric",
+      ),
     ).toThrow(/incomplete/i);
   });
 });

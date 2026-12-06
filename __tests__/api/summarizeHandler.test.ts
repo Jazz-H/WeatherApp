@@ -3,17 +3,17 @@
  * the degradation paths. buildPayloadFor has its own tests in
  * summarizeRoute.test.ts; this covers the handler around it.
  *
- * Lives in lib/ rather than beside the route on purpose — Next treats every
- * .ts under pages/ as a route, and a test file there gets built and deployed
- * as a live endpoint.
+ * Lives in __tests__/api/ rather than beside the route on purpose — Next
+ * treats every .ts under pages/ as a route, and a test file there gets built
+ * and deployed as a live endpoint.
  *
  * The route keeps its cache and day counter at module scope, so every test
  * re-imports the module to get clean state.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextApiRequest, NextApiResponse } from "next";
-import type { Forecast, GeoLocation } from "../types/weather";
-import type { Recommendation } from "./recommendationSchema";
+import type { Forecast, GeoLocation } from "../../models/weather";
+import type { Recommendation } from "../../models/recommendationSchema";
 
 const anthropic = vi.hoisted(() => ({ parse: vi.fn() }));
 
@@ -25,8 +25,8 @@ vi.mock("@anthropic-ai/sdk", () => ({
 vi.mock("@anthropic-ai/sdk/helpers/zod", () => ({
   zodOutputFormat: () => ({ type: "json_schema" }),
 }));
-vi.mock("./openMeteo", () => ({ fetchForecast: vi.fn() }));
-vi.mock("./reverseGeocode", () => ({ reverseGeocode: vi.fn() }));
+vi.mock("../../services/openMeteo", () => ({ fetchForecast: vi.fn() }));
+vi.mock("../../services/reverseGeocode", () => ({ reverseGeocode: vi.fn() }));
 
 const LOCATION: GeoLocation = {
   name: "Charlotte",
@@ -110,7 +110,7 @@ function req(body: unknown, method = "POST"): NextApiRequest {
 /** Fresh module, so the cache and day counter start empty. */
 async function loadHandler() {
   vi.resetModules();
-  const mod = await import("../pages/api/summarize");
+  const mod = await import("../../pages/api/summarize");
   return mod.default;
 }
 
@@ -124,8 +124,8 @@ describe("/api/summarize", () => {
     process.env.ANTHROPIC_API_KEY = "sk-ant-test";
     delete process.env.MAX_AI_CALLS_PER_DAY;
 
-    const { fetchForecast } = await import("./openMeteo");
-    const { reverseGeocode } = await import("./reverseGeocode");
+    const { fetchForecast } = await import("../../services/openMeteo");
+    const { reverseGeocode } = await import("../../services/reverseGeocode");
     vi.mocked(reverseGeocode).mockResolvedValue(LOCATION);
     vi.mocked(fetchForecast).mockResolvedValue(FORECAST);
     anthropic.parse.mockResolvedValue({ parsed_output: RECOMMENDATION });
@@ -220,7 +220,7 @@ describe("/api/summarize", () => {
   it("builds the prompt from its own forecast, not from the request", async () => {
     const handler = await loadHandler();
     await handler(req(VALID), mockRes());
-    const { fetchForecast } = await import("./openMeteo");
+    const { fetchForecast } = await import("../../services/openMeteo");
     expect(fetchForecast).toHaveBeenCalledWith(LOCATION, "imperial");
     const sent = anthropic.parse.mock.calls[0][0];
     expect(sent.messages[0].content).toContain("Charlotte, North Carolina, US");
@@ -260,7 +260,7 @@ describe("/api/summarize", () => {
     const elsewhere = mockRes();
     await handler(
       req({ ...VALID, latitude: 47.6, longitude: -122.33 }),
-      elsewhere
+      elsewhere,
     );
 
     expect(elsewhere.captured.headers["X-Cache"]).toBe("MISS");
@@ -279,7 +279,7 @@ describe("/api/summarize", () => {
     // A different location, so the cache cannot serve it.
     await handler(
       req({ ...VALID, latitude: 47.6, longitude: -122.33 }),
-      second
+      second,
     );
 
     expect(second.captured.statusCode).toBe(429);
@@ -311,7 +311,7 @@ describe("/api/summarize", () => {
   });
 
   it("returns 502 when the forecast fetch fails, and caches nothing", async () => {
-    const { fetchForecast } = await import("./openMeteo");
+    const { fetchForecast } = await import("../../services/openMeteo");
     vi.mocked(fetchForecast).mockRejectedValue(new Error("open-meteo down"));
     const handler = await loadHandler();
 
@@ -334,12 +334,12 @@ describe("/api/summarize", () => {
     await handler(req(VALID), res);
     expect(res.captured.statusCode).toBe(502);
     expect(res.captured.body.error).toBe(
-      "Couldn't generate a recommendation right now."
+      "Couldn't generate a recommendation right now.",
     );
     // A 502 should leave a trace in the logs, not fail silently.
     expect(errorLog).toHaveBeenCalledWith(
       "summarize error:",
-      expect.any(Error)
+      expect.any(Error),
     );
   });
 

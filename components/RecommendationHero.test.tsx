@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import RecommendationHero from "./RecommendationHero";
-import type { Recommendation } from "../lib/recommendationSchema";
+import type { Recommendation } from "../models/recommendationSchema";
 
 const rec: Recommendation = {
   headline: "Light jacket — dry until 9pm",
@@ -27,7 +27,7 @@ describe("RecommendationHero", () => {
     expect(screen.queryByText("Great")).not.toBeInTheDocument();
     expect(screen.getByRole("button")).toHaveAttribute(
       "aria-expanded",
-      "false"
+      "false",
     );
   });
 

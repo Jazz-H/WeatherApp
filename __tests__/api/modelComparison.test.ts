@@ -14,9 +14,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { describe, expect, it } from "vitest";
-import type { PromptPayload } from "./forecastToPrompt";
-import { RecommendationSchema } from "./recommendationSchema";
-import { SYSTEM_PROMPT } from "../pages/api/summarize";
+import type { PromptPayload } from "../../models/forecastToPrompt";
+import { RecommendationSchema } from "../../models/recommendationSchema";
+import { SYSTEM_PROMPT } from "../../pages/api/summarize";
 
 // Published rates, $ per million tokens. Haiku 5.5's input rate applies up to
 // 100K-token prompts; these are a few hundred tokens.
@@ -54,7 +54,7 @@ function payload(
   conditions: string,
   temp: number,
   rainPct: number,
-  wind: number
+  wind: number,
 ): PromptPayload {
   return {
     location,
@@ -143,7 +143,7 @@ describe.skipIf(!process.env.ANTHROPIC_API_KEY)(
           const rec = response.parsed_output;
           expect(
             rec,
-            `${arm.label} / ${c.name} returned no recommendation`
+            `${arm.label} / ${c.name} returned no recommendation`,
           ).toBeTruthy();
           // The real assertion: 5.5 must still satisfy the schema the UI
           // renders, under both thinking settings.
@@ -159,7 +159,7 @@ describe.skipIf(!process.env.ANTHROPIC_API_KEY)(
 
           lines.push(
             `\n-- ${arm.label}  [${u.input_tokens} in / ${u.output_tokens} out, ` +
-              `${ms}ms, $${cost.toFixed(6)}]`
+              `${ms}ms, $${cost.toFixed(6)}]`,
           );
           lines.push(`   headline:   ${parsed.headline}`);
           lines.push(`   summary:    ${parsed.summary}`);
@@ -172,9 +172,9 @@ describe.skipIf(!process.env.ANTHROPIC_API_KEY)(
 
       lines.push(
         `\n${RULE}\nper-call cost range: $${cheapest.toFixed(6)} .. ` +
-          `$${dearest.toFixed(6)}  (${(dearest / cheapest).toFixed(1)}x)`
+          `$${dearest.toFixed(6)}  (${(dearest / cheapest).toFixed(1)}x)`,
       );
       console.log(lines.join("\n"));
     }, 180_000);
-  }
+  },
 );

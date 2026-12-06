@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { GeoLocation } from "../types/weather";
+import type { GeoLocation } from "../models/weather";
 
 // Open-Meteo's geocoding API is forward-only (name -> coords), so for browser
 // geolocation we reverse-geocode the coordinates with BigDataCloud's free,
@@ -16,7 +16,7 @@ interface RawReverse {
 export function parseReverseGeocode(
   raw: RawReverse,
   latitude: number,
-  longitude: number
+  longitude: number,
 ): GeoLocation {
   const name =
     raw.city || raw.locality || raw.principalSubdivision || "Your location";
@@ -32,7 +32,7 @@ export function parseReverseGeocode(
 
 export async function reverseGeocode(
   latitude: number,
-  longitude: number
+  longitude: number,
 ): Promise<GeoLocation> {
   const { data } = await axios.get<RawReverse>(REVERSE_URL, {
     params: { latitude, longitude, localityLanguage: "en" },

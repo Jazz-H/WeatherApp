@@ -9,7 +9,7 @@ export function round(n: number): number {
 export function percentInRange(
   value: number,
   min: number,
-  max: number
+  max: number,
 ): number {
   if (max <= min) return 0;
   const pct = ((value - min) / (max - min)) * 100;
@@ -36,7 +36,7 @@ export function formatClockTime(iso: string): string {
 export function upcomingHours<T extends { time: string }>(
   hours: T[],
   count: number,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): T[] {
   const nowMs = now.getTime();
   const future = hours.filter((h) => new Date(h.time).getTime() >= nowMs);

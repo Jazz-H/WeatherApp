@@ -10,7 +10,7 @@ describe("parseReverseGeocode", () => {
         countryCode: "US",
       },
       35.22,
-      -80.84
+      -80.84,
     );
     expect(loc).toMatchObject({
       name: "Charlotte",
@@ -24,10 +24,10 @@ describe("parseReverseGeocode", () => {
   it("falls back through locality and region for the name", () => {
     expect(
       parseReverseGeocode({ locality: "Soho", countryCode: "GB" }, 51.5, -0.13)
-        .name
+        .name,
     ).toBe("Soho");
     expect(
-      parseReverseGeocode({ principalSubdivision: "Bavaria" }, 48.1, 11.6).name
+      parseReverseGeocode({ principalSubdivision: "Bavaria" }, 48.1, 11.6).name,
     ).toBe("Bavaria");
   });
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
-import type { Recommendation, Verdict } from "../lib/recommendationSchema";
+import type { Recommendation, Verdict } from "../models/recommendationSchema";
 
 interface RecommendationHeroProps {
   recommendation: Recommendation;

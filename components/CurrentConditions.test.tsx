@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import CurrentConditions from "./CurrentConditions";
-import type { Forecast } from "../types/weather";
+import type { Forecast } from "../models/weather";
 
 const forecast: Forecast = {
   location: {
@@ -41,7 +41,7 @@ describe("CurrentConditions", () => {
     render(<CurrentConditions forecast={forecast} />);
 
     expect(
-      screen.getByText("Charlotte, North Carolina, US")
+      screen.getByText("Charlotte, North Carolina, US"),
     ).toBeInTheDocument();
     expect(screen.getByText("79°F")).toBeInTheDocument(); // 78.6 rounded
     expect(screen.getByLabelText("High")).toHaveTextContent("85");

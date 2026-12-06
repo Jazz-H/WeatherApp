@@ -1,6 +1,6 @@
-import type { Forecast } from "../types/weather";
-import { getWeatherInfo } from "../lib/weatherCodes";
-import { formatWeekday, percentInRange, round } from "../lib/format";
+import type { Forecast } from "../models/weather";
+import { getWeatherInfo } from "../models/weatherCodes";
+import { formatWeekday, percentInRange, round } from "../utils/format";
 
 interface DailyOutlookProps {
   forecast: Forecast;
