@@ -38,7 +38,7 @@ export interface PromptPayload {
 
 export function buildPromptPayload(
   forecast: Forecast,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): PromptPayload {
   const labels = unitLabels(forecast.units);
   const place = [
@@ -92,7 +92,7 @@ export function recommendationCacheKey(
   latitude: number,
   longitude: number,
   units: Units,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): string {
   const lat = latitude.toFixed(2);
   const lon = longitude.toFixed(2);

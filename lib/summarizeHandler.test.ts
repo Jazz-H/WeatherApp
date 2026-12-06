@@ -260,7 +260,7 @@ describe("/api/summarize", () => {
     const elsewhere = mockRes();
     await handler(
       req({ ...VALID, latitude: 47.6, longitude: -122.33 }),
-      elsewhere
+      elsewhere,
     );
 
     expect(elsewhere.captured.headers["X-Cache"]).toBe("MISS");
@@ -279,7 +279,7 @@ describe("/api/summarize", () => {
     // A different location, so the cache cannot serve it.
     await handler(
       req({ ...VALID, latitude: 47.6, longitude: -122.33 }),
-      second
+      second,
     );
 
     expect(second.captured.statusCode).toBe(429);
@@ -334,12 +334,12 @@ describe("/api/summarize", () => {
     await handler(req(VALID), res);
     expect(res.captured.statusCode).toBe(502);
     expect(res.captured.body.error).toBe(
-      "Couldn't generate a recommendation right now."
+      "Couldn't generate a recommendation right now.",
     );
     // A 502 should leave a trace in the logs, not fail silently.
     expect(errorLog).toHaveBeenCalledWith(
       "summarize error:",
-      expect.any(Error)
+      expect.any(Error),
     );
   });
 

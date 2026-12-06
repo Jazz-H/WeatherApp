@@ -27,7 +27,7 @@ describe("RecommendationHero", () => {
     expect(screen.queryByText("Great")).not.toBeInTheDocument();
     expect(screen.getByRole("button")).toHaveAttribute(
       "aria-expanded",
-      "false"
+      "false",
     );
   });
 

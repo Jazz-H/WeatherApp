@@ -65,7 +65,7 @@ type SummarizeBody = {
 export async function buildPayloadFor(
   latitude: number,
   longitude: number,
-  units: Units
+  units: Units,
 ) {
   // A failed reverse geocode costs the place name in the prompt, nothing more,
   // so it should not lose the recommendation.
@@ -81,7 +81,7 @@ export async function buildPayloadFor(
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");

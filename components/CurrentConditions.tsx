@@ -13,7 +13,7 @@ const CurrentConditions = ({ forecast }: CurrentConditionsProps) => {
   const labels = unitLabels(units);
   const { label, icon: Icon } = getWeatherInfo(
     current.weatherCode,
-    current.isDay
+    current.isDay,
   );
 
   const place = [location.name, location.admin1, location.country]

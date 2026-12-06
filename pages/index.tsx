@@ -44,7 +44,7 @@ function unitsForLocation(loc: GeoLocation): Units {
   if (loc.countryCode ?? loc.country)
     return unitsForCountry(loc.countryCode ?? loc.country);
   return unitsFromLocale(
-    typeof navigator !== "undefined" ? navigator.language : undefined
+    typeof navigator !== "undefined" ? navigator.language : undefined,
   );
 }
 
@@ -55,7 +55,7 @@ export default function Home() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [recommendation, setRecommendation] = useState<Recommendation | null>(
-    null
+    null,
   );
   const [recStatus, setRecStatus] = useState<RecStatus>("idle");
 
@@ -105,7 +105,7 @@ export default function Home() {
         setError("Couldn't load the forecast. Please try again.");
       }
     },
-    [fetchRecommendation]
+    [fetchRecommendation],
   );
 
   // Resolve the right units for this place (unless the user picked manually),
@@ -116,7 +116,7 @@ export default function Home() {
       setUnits(u);
       await loadForecast(loc, u);
     },
-    [loadForecast]
+    [loadForecast],
   );
 
   const handleSearch = useCallback(
@@ -136,7 +136,7 @@ export default function Home() {
         setError("Search failed. Please try again.");
       }
     },
-    [loadForLocation]
+    [loadForLocation],
   );
 
   const handleUseLocation = useCallback(() => {
@@ -162,7 +162,7 @@ export default function Home() {
       () => {
         setStatus("error");
         setError("Location access denied. Search for a city instead.");
-      }
+      },
     );
   }, [loadForLocation]);
 
@@ -183,7 +183,7 @@ export default function Home() {
         }
         void loadForLocation(loc);
       },
-      () => setStatus("idle")
+      () => setStatus("idle"),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

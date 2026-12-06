@@ -41,7 +41,7 @@ describe("CurrentConditions", () => {
     render(<CurrentConditions forecast={forecast} />);
 
     expect(
-      screen.getByText("Charlotte, North Carolina, US")
+      screen.getByText("Charlotte, North Carolina, US"),
     ).toBeInTheDocument();
     expect(screen.getByText("79°F")).toBeInTheDocument(); // 78.6 rounded
     expect(screen.getByLabelText("High")).toHaveTextContent("85");

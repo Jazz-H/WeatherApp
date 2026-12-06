@@ -115,7 +115,7 @@ describe("buildPayloadFor", () => {
     vi.mocked(fetchForecast).mockRejectedValue(new Error("open-meteo down"));
 
     await expect(buildPayloadFor(35.227, -80.843, "imperial")).rejects.toThrow(
-      "open-meteo down"
+      "open-meteo down",
     );
   });
 });

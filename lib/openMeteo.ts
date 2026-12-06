@@ -28,7 +28,7 @@ interface RawGeocodingResponse {
 }
 
 export function parseGeocodingResponse(
-  raw: RawGeocodingResponse
+  raw: RawGeocodingResponse,
 ): GeoLocation[] {
   return (raw.results ?? []).map((r) => ({
     name: r.name,
@@ -43,7 +43,7 @@ export function parseGeocodingResponse(
 
 export async function geocodeCity(
   name: string,
-  count = 5
+  count = 5,
 ): Promise<GeoLocation[]> {
   const { data } = await axios.get<RawGeocodingResponse>(GEOCODING_URL, {
     params: { name, count, language: "en", format: "json" },
@@ -83,7 +83,7 @@ interface RawForecastResponse {
 }
 
 function parseCurrent(
-  raw: NonNullable<RawForecastResponse["current"]>
+  raw: NonNullable<RawForecastResponse["current"]>,
 ): CurrentConditions {
   return {
     time: raw.time,
@@ -98,7 +98,7 @@ function parseCurrent(
 }
 
 function parseHourly(
-  raw: NonNullable<RawForecastResponse["hourly"]>
+  raw: NonNullable<RawForecastResponse["hourly"]>,
 ): HourlyPoint[] {
   return raw.time.map((time, i) => ({
     time,
@@ -110,7 +110,7 @@ function parseHourly(
 }
 
 function parseDaily(
-  raw: NonNullable<RawForecastResponse["daily"]>
+  raw: NonNullable<RawForecastResponse["daily"]>,
 ): DailyPoint[] {
   return raw.time.map((date, i) => ({
     date,
@@ -126,7 +126,7 @@ function parseDaily(
 export function parseForecastResponse(
   raw: RawForecastResponse,
   location: GeoLocation,
-  units: Units
+  units: Units,
 ): Forecast {
   if (!raw.current || !raw.hourly || !raw.daily) {
     throw new Error("Incomplete forecast response from Open-Meteo");
@@ -142,7 +142,7 @@ export function parseForecastResponse(
 
 export async function fetchForecast(
   location: GeoLocation,
-  units: Units
+  units: Units,
 ): Promise<Forecast> {
   const { data } = await axios.get<RawForecastResponse>(FORECAST_URL, {
     params: {
@@ -168,7 +168,7 @@ export async function fetchForecast(
 // (used when the browser geolocation API gives us lat/lon directly).
 export function locationFromCoords(
   latitude: number,
-  longitude: number
+  longitude: number,
 ): GeoLocation {
   return { name: "Your location", country: "", latitude, longitude };
 }

@@ -93,7 +93,7 @@ describe("parseForecastResponse", () => {
       current: { ...rawForecast.current, is_day: 0 },
     };
     expect(parseForecastResponse(night, location, "metric").current.isDay).toBe(
-      false
+      false,
     );
   });
 
@@ -102,8 +102,8 @@ describe("parseForecastResponse", () => {
       parseForecastResponse(
         { current: rawForecast.current },
         location,
-        "metric"
-      )
+        "metric",
+      ),
     ).toThrow(/incomplete/i);
   });
 });
