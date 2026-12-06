@@ -1,7 +1,7 @@
 import type { Forecast, Units } from "./weather";
 import { unitLabels } from "./weather";
 import { getWeatherInfo } from "./weatherCodes";
-import { upcomingHours } from "../utils/format";
+import { upcomingHours } from "./localTime";
 
 // The trimmed payload we actually send to the model. Per the brief, we send
 // only the next ~12 hours of hourly data plus today's daily summary so we
@@ -74,7 +74,12 @@ export function buildPromptPayload(
       precipitation: forecast.current.precipitation,
       isDay: forecast.current.isDay,
     },
-    next12Hours: upcomingHours(forecast.hourly, 12, now).map((h) => ({
+    next12Hours: upcomingHours(
+      forecast.hourly,
+      12,
+      now,
+      forecast.utcOffsetSeconds,
+    ).map((h) => ({
       time: h.time,
       temperature: h.temperature,
       precipitationProbability: h.precipitationProbability,
@@ -88,6 +93,13 @@ export function buildPromptPayload(
 // Cache key per the brief: location, units and the hour, so we don't re-call
 // the model on every refresh within the same hour. Coordinates are rounded to
 // ~1km to improve the hit rate for nearby lookups.
+//
+// The hour is the UTC hour: the key is made before the forecast (and so the
+// location's offset) is fetched. For a whole-hour offset the location's hours
+// start at the same instants, so one key covers exactly one start for the
+// prompt's next-12-hours window. Where the offset isn't whole hours (India,
+// +5:30) the window can move on one hour inside a key, so a cached
+// recommendation can be up to one local hour behind there.
 export function recommendationCacheKey(
   latitude: number,
   longitude: number,

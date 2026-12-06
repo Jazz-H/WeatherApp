@@ -12,6 +12,7 @@ const forecast: Forecast = {
     longitude: -80.84,
   },
   units: "imperial",
+  utcOffsetSeconds: -4 * 3600,
   current: {
     time: "2026-06-22T12:00",
     temperature: 78.6,

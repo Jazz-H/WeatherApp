@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildPromptPayload, recommendationCacheKey } from "./forecastToPrompt";
 import type { Forecast } from "./weather";
 
+// Charlotte in June is on EDT, UTC-4. Open-Meteo's hourly times are the
+// location's own wall-clock times with no offset, so "12:00" here is 16:00Z.
+const EDT = -4 * 3600;
+
 function makeForecast(): Forecast {
-  const hourly = Array.from({ length: 24 }, (_, i) => ({
-    time: `2026-06-22T${String(i).padStart(2, "0")}:00`,
+  const hourly = Array.from({ length: 36 }, (_, i) => ({
+    time: `2026-06-${22 + Math.floor(i / 24)}T${String(i % 24).padStart(2, "0")}:00`,
     temperature: 70 + i,
     precipitationProbability: i,
     weatherCode: 0,
@@ -19,6 +23,7 @@ function makeForecast(): Forecast {
       longitude: -80.843,
     },
     units: "imperial",
+    utcOffsetSeconds: EDT,
     current: {
       time: "2026-06-22T12:00",
       temperature: 78,
@@ -45,12 +50,46 @@ function makeForecast(): Forecast {
 }
 
 describe("buildPromptPayload", () => {
-  const now = new Date("2026-06-22T12:00:00Z");
+  // Noon in Charlotte.
+  const now = new Date("2026-06-22T16:00:00Z");
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it("trims hourly data to the next 12 hours", () => {
     const payload = buildPromptPayload(makeForecast(), now);
     expect(payload.next12Hours).toHaveLength(12);
-    // Starts at or after `now`, not at the top of the list.
+    // Starts at the location's current hour, not at the top of the list.
+    expect(payload.next12Hours[0].time).toBe("2026-06-22T12:00");
+    expect(payload.next12Hours[11].time).toBe("2026-06-22T23:00");
+  });
+
+  // The server runs in UTC on Netlify and the tests run under several TZ
+  // values: the window must follow the location's clock, not the runtime's.
+  it("starts the window at the location's current hour whatever the runtime's time zone", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-06-22T16:00:00Z"));
+    const payload = buildPromptPayload(makeForecast());
+    expect(payload.next12Hours[0].time).toBe("2026-06-22T12:00");
+  });
+
+  it("skips hours that have already passed at the location", () => {
+    // 12:30 in Charlotte: noon has started, so the next whole hour is first.
+    const payload = buildPromptPayload(
+      makeForecast(),
+      new Date("2026-06-22T16:30:00Z"),
+    );
+    expect(payload.next12Hours[0].time).toBe("2026-06-22T13:00");
+  });
+
+  it("uses the forecast's own offset for a location far from the runtime", () => {
+    // Honolulu, UTC-10: 12:00 HST is 22:00Z.
+    const honolulu = { ...makeForecast(), utcOffsetSeconds: -10 * 3600 };
+    const payload = buildPromptPayload(
+      honolulu,
+      new Date("2026-06-22T22:00:00Z"),
+    );
     expect(payload.next12Hours[0].time).toBe("2026-06-22T12:00");
   });
 

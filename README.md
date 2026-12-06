@@ -111,6 +111,11 @@ forecast→prompt trimming, the recommendation schema parsing, the Open‑Meteo 
 mapping, the unit‑system / locale logic, the sky‑category mapping, and the recommendation
 UI. Run `yarn test`.
 
+Open-Meteo's times are the location's own clock with no offset, so anything that compares them with now goes through
+`models/localTime.ts` with the forecast's UTC offset. The suite must pass whatever the machine's time zone; CI also runs
+it under `TZ=America/New_York` and `TZ=Pacific/Honolulu`, and you can too:
+`TZ=Pacific/Honolulu yarn test`.
+
 ## Deployment (Netlify)
 
 1. **Add new site → Import from GitHub** → pick this repo, deploy branch `main`.

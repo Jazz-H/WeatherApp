@@ -45,6 +45,10 @@ export interface DailyPoint {
 export interface Forecast {
   location: GeoLocation;
   units: Units;
+  // The location's offset from UTC, from Open-Meteo's `utc_offset_seconds`.
+  // Every time below is the location's wall-clock time with no offset; this
+  // is what turns one into a real instant (models/localTime.ts).
+  utcOffsetSeconds: number;
   current: CurrentConditions;
   hourly: HourlyPoint[];
   daily: DailyPoint[];

@@ -31,5 +31,12 @@ jobs:
       - name: Test
         run: yarn test
 
+      # Forecast times are the location's own clock; the suite must not
+      # depend on the runner's time zone (CI runs in UTC, like Netlify).
+      - name: Test (other time zones)
+        run: |
+          TZ=America/New_York yarn test
+          TZ=Pacific/Honolulu yarn test
+
       - name: Build
         run: yarn build
