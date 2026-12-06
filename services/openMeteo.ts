@@ -54,8 +54,11 @@ export async function geocodeCity(
 // ----- Forecast ------------------------------------------------------------
 
 interface RawForecastResponse {
-  // Always present with `timezone: "auto"`; the times below are local to it.
+  // Always present with `timezone: "auto"`: one offset, fixed for the whole
+  // response even across a daylight-saving changeover; every time below is
+  // UTC plus it. `timezone` is the IANA zone it was resolved from.
   utc_offset_seconds?: number;
+  timezone?: string;
   current?: {
     time: string;
     temperature_2m: number;
@@ -142,6 +145,7 @@ export function parseForecastResponse(
     location,
     units,
     utcOffsetSeconds: raw.utc_offset_seconds,
+    ...(raw.timezone ? { timeZone: raw.timezone } : {}),
     current: parseCurrent(raw.current),
     hourly: parseHourly(raw.hourly),
     daily: parseDaily(raw.daily),

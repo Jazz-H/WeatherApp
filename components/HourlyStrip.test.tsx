@@ -62,6 +62,27 @@ describe("HourlyStrip", () => {
     expect(cards[1]).toHaveTextContent("73°F");
   });
 
+  it("shows New York's real clock after the Nov 1 2026 fall back", () => {
+    // Fetched on EDT: Open-Meteo keeps that offset for the whole response, so
+    // its "02:00" is 06:00Z, which New York calls 1 AM again (EST).
+    vi.setSystemTime(new Date("2026-11-01T05:10:00Z")); // 1:10 AM EDT
+    const forecast = newYorkForecast();
+    forecast.timeZone = "America/New_York";
+    forecast.hourly = forecast.hourly.map((h, i) => ({
+      ...h,
+      time: `2026-11-01T${String(i).padStart(2, "0")}:00`,
+    }));
+    render(<HourlyStrip forecast={forecast} />);
+    const cards = within(
+      screen.getByRole("region", { name: "Hourly forecast" }),
+    ).getAllByRole("listitem");
+    expect(cards[0]).toHaveTextContent("Now");
+    expect(cards[0]).toHaveTextContent("61°F"); // the 01:00 EDT entry
+    expect(cards[1]).toHaveTextContent(formatHour("2026-11-01T01:00"));
+    expect(cards[2]).toHaveTextContent(formatHour("2026-11-01T02:00"));
+    expect(cards[3]).toHaveTextContent(formatHour("2026-11-01T03:00"));
+  });
+
   it("shows hours in the location's own wall-clock time", () => {
     // "13:00" at the location reads as 1 PM, whatever zone the browser is in.
     expect(formatHour("2026-06-22T13:00")).toBe(

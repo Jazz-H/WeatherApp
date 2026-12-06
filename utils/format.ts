@@ -16,21 +16,35 @@ export function percentInRange(
   return Math.min(100, Math.max(0, pct));
 }
 
-// Open-Meteo returns the location's local times like "2026-06-22T14:00" (no
-// offset). Reading and formatting them in the same zone keeps the wall-clock
-// time, so 14:00 at the location shows as 2 PM wherever the browser is. Never
+// Open-Meteo's times are the location's wall-clock times with no offset
+// ("2026-06-22T14:00"; after a daylight-saving changeover, re-read them with
+// models/localTime.ts `wallTime` first). Reading the string as UTC and
+// formatting in UTC shows it exactly as written, wherever the browser is: no
+// hour the runtime's zone skips, no date that slips to the day before. Never
 // compare these Dates with now: use models/localTime.ts for that.
+function asWritten(iso: string): Date {
+  // A date alone ("2026-06-22") already parses as UTC.
+  return new Date(iso.length > 10 ? `${iso}Z` : iso);
+}
+
 export function formatHour(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleTimeString([], { hour: "numeric" });
+  return asWritten(iso).toLocaleTimeString([], {
+    hour: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 export function formatWeekday(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleDateString([], { weekday: "short" });
+  return asWritten(iso).toLocaleDateString([], {
+    weekday: "short",
+    timeZone: "UTC",
+  });
 }
 
 export function formatClockTime(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return asWritten(iso).toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  });
 }

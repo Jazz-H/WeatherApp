@@ -11,6 +11,7 @@ import {
 } from "../../models/forecastToPrompt";
 import { fetchForecast } from "../../services/openMeteo";
 import { reverseGeocode } from "../../services/reverseGeocode";
+import type { ForecastClock } from "../../models/localTime";
 import type { GeoLocation, Units } from "../../models/weather";
 
 // This route runs server-side ONLY and is the single place the Claude API key
@@ -28,17 +29,42 @@ export const SYSTEM_PROMPT =
   "bestWindow must be a SHORT time phrase only, like '6-8pm' or 'after 9pm' or null — " +
   "never a full sentence or a date.";
 
-// In-memory cache keyed by lat,lon,YYYY-MM-DD-HH. Per the brief this avoids
-// re-calling the model on every refresh. It's per-instance and resets on cold
-// starts — fine for a portfolio demo; swap for Vercel KV/Redis to make durable.
+// In-memory cache keyed by lat,lon,units and the location's current hour. Per
+// the brief this avoids re-calling the model on every refresh. It's
+// per-instance and resets on cold starts — fine for a portfolio demo; swap for
+// Vercel KV/Redis to make durable.
 const cache = new Map<string, Recommendation>();
 const MAX_CACHE_ENTRIES = 500;
+
+// The key needs the location's hour, which only its forecast tells us. Each
+// forecast fetched teaches this instance the place's clock (its IANA zone and
+// offset), so later requests there can be keyed, and served from the cache,
+// before any upstream call. Same size limit and lifetime as the cache.
+const clocks = new Map<string, ForecastClock>();
+
+function placeKey(latitude: number, longitude: number): string {
+  return `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
+}
+
+function rememberClock(place: string, clock: ForecastClock) {
+  clocks.delete(place);
+  if (clocks.size >= MAX_CACHE_ENTRIES) {
+    clocks.delete(clocks.keys().next().value as string);
+  }
+  clocks.set(place, clock);
+}
 
 // Daily call cap — bounds cost no matter the traffic. Best-effort per warm
 // instance. Configurable via env.
 const MAX_CALLS_PER_DAY = Number(process.env.MAX_AI_CALLS_PER_DAY ?? 500);
 let callsToday = 0;
 let callWindow = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+function capReached(res: NextApiResponse) {
+  return res
+    .status(429)
+    .json({ error: "Daily recommendation limit reached. Try again later." });
+}
 
 function withinDailyCap(): boolean {
   const today = new Date().toISOString().slice(0, 10);
@@ -60,6 +86,7 @@ type SummarizeBody = {
 // the prompt, which made the request body prompt input and meant the cache key
 // had to carry a hash of it to stay honest. Deriving it from the coordinates
 // closes that and makes location + units + hour a complete key on its own.
+// It also returns the forecast's clock, which the cache key needs.
 // Exported for its unit test: the upstream calls it makes cannot run in CI,
 // so the branching is covered with those two modules mocked.
 export async function buildPayloadFor(
@@ -77,7 +104,11 @@ export async function buildPayloadFor(
     location = { name: "", country: "", latitude, longitude };
   }
   const forecast = await fetchForecast(location, units);
-  return buildPromptPayload(forecast, now);
+  const clock: ForecastClock = {
+    utcOffsetSeconds: forecast.utcOffsetSeconds,
+    timeZone: forecast.timeZone,
+  };
+  return { payload: buildPromptPayload(forecast, now), clock };
 }
 
 export default async function handler(
@@ -116,24 +147,44 @@ export default async function handler(
   // One clock reading for both the key and the prompt's window, so the
   // recommendation cached under a key was made for that key's hour.
   const now = new Date();
-  const key = recommendationCacheKey(latitude, longitude, units, now);
-  const cached = cache.get(key);
-  if (cached) {
+  const place = placeKey(latitude, longitude);
+  const serveCached = (key: string) => {
+    const cached = cache.get(key);
+    if (!cached) return false;
     // Promote to tail so this entry is treated as most-recently-used.
     cache.delete(key);
     cache.set(key, cached);
     res.setHeader("X-Cache", "HIT");
-    return res.status(200).json({ recommendation: cached, cached: true });
+    res.status(200).json({ recommendation: cached, cached: true });
+    return true;
+  };
+
+  const knownClock = clocks.get(place);
+  if (
+    knownClock &&
+    serveCached(
+      recommendationCacheKey(latitude, longitude, units, now, knownClock),
+    )
+  ) {
+    return;
   }
 
-  if (!withinDailyCap()) {
-    return res
-      .status(429)
-      .json({ error: "Daily recommendation limit reached. Try again later." });
-  }
+  if (!withinDailyCap()) return capReached(res);
 
   try {
-    const payload = await buildPayloadFor(latitude, longitude, units, now);
+    const { payload, clock } = await buildPayloadFor(
+      latitude,
+      longitude,
+      units,
+      now,
+    );
+    rememberClock(place, clock);
+    // Keyed by the forecast's own clock, which wins over the remembered one.
+    const key = recommendationCacheKey(latitude, longitude, units, now, clock);
+    // A place whose clock this instance had forgotten can still have an
+    // entry: serve it rather than paying for the same plan twice.
+    if (!knownClock && serveCached(key)) return;
+
     const client = new Anthropic();
     const response = await client.messages.parse({
       model: "claude-haiku-4-5",

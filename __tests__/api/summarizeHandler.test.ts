@@ -268,6 +268,57 @@ describe("/api/summarize", () => {
     expect(anthropic.parse).toHaveBeenCalledTimes(2);
   });
 
+  describe("in a half-hour time zone, on a fixed clock", () => {
+    // Kolkata is UTC+5:30, so its hours start at :30 past each UTC hour.
+    const KOLKATA = { ...VALID, latitude: 22.57, longitude: 88.36 };
+
+    beforeEach(async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const { fetchForecast } = await import("../../services/openMeteo");
+      vi.mocked(fetchForecast).mockResolvedValue({
+        ...FORECAST,
+        utcOffsetSeconds: 5.5 * 3600,
+        timeZone: "Asia/Kolkata",
+      });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function at(
+      handler: Awaited<ReturnType<typeof loadHandler>>,
+      iso: string,
+    ) {
+      vi.setSystemTime(new Date(iso));
+      const res = mockRes();
+      await handler(req(KOLKATA), res);
+      return res.captured.headers["X-Cache"];
+    }
+
+    it("makes a fresh plan when Kolkata's hour changes inside one UTC hour", async () => {
+      const handler = await loadHandler();
+      expect(await at(handler, "2026-06-22T10:20:00Z")).toBe("MISS"); // 15:50
+      expect(await at(handler, "2026-06-22T10:40:00Z")).toBe("MISS"); // 16:10
+      expect(anthropic.parse).toHaveBeenCalledTimes(2);
+    });
+
+    it("serves one plan for the whole of one Kolkata hour", async () => {
+      const handler = await loadHandler();
+      expect(await at(handler, "2026-06-22T10:35:00Z")).toBe("MISS"); // 16:05
+      expect(await at(handler, "2026-06-22T11:25:00Z")).toBe("HIT"); // 16:55
+      expect(anthropic.parse).toHaveBeenCalledTimes(1);
+    });
+
+    it("serves the cache without fetching the forecast once it knows the zone", async () => {
+      const handler = await loadHandler();
+      const { fetchForecast } = await import("../../services/openMeteo");
+      await at(handler, "2026-06-22T10:35:00Z");
+      await at(handler, "2026-06-22T10:50:00Z");
+      expect(fetchForecast).toHaveBeenCalledTimes(1);
+    });
+  });
+
   // ---- the daily cap ----
 
   it("returns 429 once the daily cap is spent", async () => {
