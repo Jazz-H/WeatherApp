@@ -54,6 +54,8 @@ export async function geocodeCity(
 // ----- Forecast ------------------------------------------------------------
 
 interface RawForecastResponse {
+  // Always present with `timezone: "auto"`; the times below are local to it.
+  utc_offset_seconds?: number;
   current?: {
     time: string;
     temperature_2m: number;
@@ -128,12 +130,18 @@ export function parseForecastResponse(
   location: GeoLocation,
   units: Units,
 ): Forecast {
-  if (!raw.current || !raw.hourly || !raw.daily) {
+  if (
+    !raw.current ||
+    !raw.hourly ||
+    !raw.daily ||
+    typeof raw.utc_offset_seconds !== "number"
+  ) {
     throw new Error("Incomplete forecast response from Open-Meteo");
   }
   return {
     location,
     units,
+    utcOffsetSeconds: raw.utc_offset_seconds,
     current: parseCurrent(raw.current),
     hourly: parseHourly(raw.hourly),
     daily: parseDaily(raw.daily),

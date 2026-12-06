@@ -7,7 +7,7 @@
  * under pages/ as a route, so pages/api/summarize.test.ts was built and
  * deployed as a live /api/summarize.test endpoint.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Forecast, GeoLocation } from "../../models/weather";
 
 vi.mock("../../services/openMeteo", () => ({ fetchForecast: vi.fn() }));
@@ -29,6 +29,7 @@ function forecastFor(location: GeoLocation): Forecast {
   return {
     location,
     units: "imperial",
+    utcOffsetSeconds: -4 * 3600,
     current: {
       time: "2026-06-22T12:00",
       temperature: 88,
@@ -107,6 +108,39 @@ describe("buildPayloadFor", () => {
     expect(vi.mocked(fetchForecast).mock.calls[0][0]).toMatchObject({
       latitude: 35.227,
       longitude: -80.843,
+    });
+  });
+
+  describe("on a fixed clock", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("starts the prompt's window at Charlotte's current hour whatever the server's time zone", async () => {
+      // 12:00 in Charlotte (EDT) is 16:00Z, the time Netlify's UTC servers see.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-06-22T16:00:00Z"));
+      const forecast = forecastFor(CHARLOTTE);
+      forecast.hourly = ["11", "12", "13", "14", "15", "16", "17"].map(
+        (hh, i) => ({
+          ...forecast.hourly[0],
+          time: `2026-06-22T${hh}:00`,
+          temperature: 85 + i,
+        }),
+      );
+      vi.mocked(reverseGeocode).mockResolvedValue(CHARLOTTE);
+      vi.mocked(fetchForecast).mockResolvedValue(forecast);
+
+      const payload = await buildPayloadFor(35.227, -80.843, "imperial");
+
+      expect(payload.next12Hours.map((h) => h.time)).toEqual([
+        "2026-06-22T12:00",
+        "2026-06-22T13:00",
+        "2026-06-22T14:00",
+        "2026-06-22T15:00",
+        "2026-06-22T16:00",
+        "2026-06-22T17:00",
+      ]);
     });
   });
 

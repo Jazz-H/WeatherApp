@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { percentInRange, round, upcomingHours } from "./format";
+import { percentInRange, round } from "./format";
 
 describe("round", () => {
   it("rounds to the nearest integer", () => {
@@ -19,30 +19,5 @@ describe("percentInRange", () => {
     expect(percentInRange(-10, 0, 100)).toBe(0);
     expect(percentInRange(150, 0, 100)).toBe(100);
     expect(percentInRange(70, 70, 70)).toBe(0);
-  });
-});
-
-describe("upcomingHours", () => {
-  const hours = [
-    { time: "2026-06-22T12:00" },
-    { time: "2026-06-22T13:00" },
-    { time: "2026-06-22T14:00" },
-    { time: "2026-06-22T15:00" },
-  ];
-
-  it("returns entries at or after now, limited to count", () => {
-    const now = new Date("2026-06-22T13:00");
-    expect(upcomingHours(hours, 2, now)).toEqual([
-      { time: "2026-06-22T13:00" },
-      { time: "2026-06-22T14:00" },
-    ]);
-  });
-
-  it("falls back to the start of the list when all hours are in the past", () => {
-    const now = new Date("2026-06-23T00:00");
-    expect(upcomingHours(hours, 2, now)).toEqual([
-      { time: "2026-06-22T12:00" },
-      { time: "2026-06-22T13:00" },
-    ]);
   });
 });

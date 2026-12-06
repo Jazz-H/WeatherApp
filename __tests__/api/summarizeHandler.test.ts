@@ -39,6 +39,7 @@ const LOCATION: GeoLocation = {
 const FORECAST: Forecast = {
   location: LOCATION,
   units: "imperial",
+  utcOffsetSeconds: -4 * 3600,
   current: {
     time: "2026-06-22T12:00",
     temperature: 88,

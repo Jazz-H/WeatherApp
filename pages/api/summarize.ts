@@ -66,6 +66,7 @@ export async function buildPayloadFor(
   latitude: number,
   longitude: number,
   units: Units,
+  now: Date = new Date(),
 ) {
   // A failed reverse geocode costs the place name in the prompt, nothing more,
   // so it should not lose the recommendation.
@@ -76,7 +77,7 @@ export async function buildPayloadFor(
     location = { name: "", country: "", latitude, longitude };
   }
   const forecast = await fetchForecast(location, units);
-  return buildPromptPayload(forecast);
+  return buildPromptPayload(forecast, now);
 }
 
 export default async function handler(
@@ -112,7 +113,10 @@ export default async function handler(
       .json({ error: "AI recommendations are not configured." });
   }
 
-  const key = recommendationCacheKey(latitude, longitude, units);
+  // One clock reading for both the key and the prompt's window, so the
+  // recommendation cached under a key was made for that key's hour.
+  const now = new Date();
+  const key = recommendationCacheKey(latitude, longitude, units, now);
   const cached = cache.get(key);
   if (cached) {
     // Promote to tail so this entry is treated as most-recently-used.
@@ -129,7 +133,7 @@ export default async function handler(
   }
 
   try {
-    const payload = await buildPayloadFor(latitude, longitude, units);
+    const payload = await buildPayloadFor(latitude, longitude, units, now);
     const client = new Anthropic();
     const response = await client.messages.parse({
       model: "claude-haiku-4-5",

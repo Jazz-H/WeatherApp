@@ -42,6 +42,7 @@ const location: GeoLocation = {
 };
 
 const rawForecast = {
+  utc_offset_seconds: -14400,
   current: {
     time: "2026-06-22T14:00",
     temperature_2m: 78.3,
@@ -85,6 +86,11 @@ describe("parseForecastResponse", () => {
       tempMin: 60,
       precipitationProbabilityMax: 80,
     });
+  });
+
+  it("keeps the location's UTC offset, so hourly times can be compared with now", () => {
+    const f = parseForecastResponse(rawForecast, location, "imperial");
+    expect(f.utcOffsetSeconds).toBe(-14400);
   });
 
   it("treats is_day = 0 as night", () => {

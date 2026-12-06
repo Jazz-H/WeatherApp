@@ -16,7 +16,10 @@ export function percentInRange(
   return Math.min(100, Math.max(0, pct));
 }
 
-// Open-Meteo returns local ISO timestamps like "2026-06-22T14:00".
+// Open-Meteo returns the location's local times like "2026-06-22T14:00" (no
+// offset). Reading and formatting them in the same zone keeps the wall-clock
+// time, so 14:00 at the location shows as 2 PM wherever the browser is. Never
+// compare these Dates with now: use models/localTime.ts for that.
 export function formatHour(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleTimeString([], { hour: "numeric" });
@@ -30,15 +33,4 @@ export function formatWeekday(iso: string): string {
 export function formatClockTime(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-}
-
-// The next `count` hourly entries at or after `now`.
-export function upcomingHours<T extends { time: string }>(
-  hours: T[],
-  count: number,
-  now: Date = new Date(),
-): T[] {
-  const nowMs = now.getTime();
-  const future = hours.filter((h) => new Date(h.time).getTime() >= nowMs);
-  return (future.length > 0 ? future : hours).slice(0, count);
 }
