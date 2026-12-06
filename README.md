@@ -56,8 +56,8 @@ included in the client bundle.
 ## Getting started
 
 ```bash
-# 1. Install
-yarn install
+# 1. Install (from the lockfile; this also turns on the pre-commit hook)
+yarn install --frozen-lockfile
 
 # 2. Configure the AI key (see Environment variables)
 cp .env.example .env.local
@@ -83,12 +83,26 @@ Without `ANTHROPIC_API_KEY` the app still works — it shows the forecast and a 
 yarn dev        # local dev server
 yarn build      # production build
 yarn lint       # ESLint
+yarn format     # Prettier, whole repo (format:check to only check)
 yarn typecheck  # tsc --noEmit (strict)
 yarn test       # Vitest
 yarn coverage   # Vitest with coverage
 
 node scripts/generate-icons.mjs  # regenerate PWA icons from public/icon.svg
 ```
+
+## Formatting and the pre-commit hook
+
+Every file is formatted with [Prettier](https://prettier.io)'s defaults (`.prettierrc.json` is `{}`: 80 columns, LF
+line endings via `.gitattributes`). The tools are dev dependencies pinned to exact versions: Prettier 3.10.2,
+Husky 9.1.7 and lint-staged 17.6.3.
+
+- `yarn install --frozen-lockfile` turns on Husky's pre-commit hook (the `prepare` script). Use it rather than a plain
+  `yarn install`, which can rewrite `yarn.lock`.
+- The hook (`.husky/pre-commit`) runs lint-staged, which formats the staged files (`.lintstagedrc.json`), then
+  `yarn typecheck`. Don't skip it with `--no-verify`.
+- CI runs `yarn format:check` and fails anything left unformatted. `.git-blame-ignore-revs` lists the one-time
+  formatting commit; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once so `git blame` skips it.
 
 ## Testing
 
