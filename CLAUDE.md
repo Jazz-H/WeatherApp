@@ -1,12 +1,10 @@
 ## Purpose & direction
 
-> DRAFT: confirm
-
 **For:** anyone who opens the public site, with no accounts or sign-in; built by Jazz as a portfolio piece (the route's
-comments call it "a portfolio demo"). Whether she is also its main daily user: unknown.
+comments call it "a portfolio demo").
 **Job:** turn the forecast for where you are into a short, plain-English plan for the day: what to wear, which
 activities are great / ok / skip, and the best time window.
-**Direction:** no roadmap in the repo, so unknown. Recent work points to: a hardened `/api/summarize` (server-built
+**Direction:** a hardened `/api/summarize` (server-built
 prompt, cache, daily cap); the Haiku 4.5 → 5.5 move, measured by the model-comparison test but not made yet; keeping
 dependencies current.
 **Never:** a data dump instead of a decision; the Claude key in the browser (no `NEXT_PUBLIC_`); request text as prompt
